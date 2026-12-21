@@ -177,6 +177,19 @@ Config and data files default under `$XDG_CONFIG_HOME/yap`
   use dashes (`claude-sonnet-5-5`); OpenRouter uses dots. API keys come from
   the named environment variables. Prices come from `agent/price/pricing.json`.
 
+  For Infomaniak AI Tools, add this entry under `providers`: >json
+
+    "infomaniak": {
+      "base_url": "https://api.infomaniak.com/2/ai/PRODUCT_ID/openai/v1",
+      "api_key_env": "INFOMANIAK_API_KEY"
+    }
+<
+  Replace `PRODUCT_ID` with the AI Tools product ID used by OpenCode, and
+  export `INFOMANIAK_API_KEY` before starting Neovim. `yap models` and the
+  model picker discover the product's models and omit known embedding-only
+  IDs. Keep case and namespace when selecting a model, for example
+  `infomaniak/moonshotai/Kimi-K2.6`.
+
   A provider can also set `"options"` to pass extra request options through
   verbatim to that provider. This is the way to pin a reasoning level without
   Yap knowing the per-provider names: >json

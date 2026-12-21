@@ -237,6 +237,12 @@ func ListModels(ctx context.Context, providerName, baseURL, apiKey string) ([]st
 	}
 	ids := make([]string, 0, len(out.Data)+len(out.Models))
 	for _, m := range out.Data {
+		if providerName == "infomaniak" {
+			switch m.ID {
+			case "bge_multilingual_gemma2", "mini_lm_l12_v2", "Qwen/Qwen3-Embedding-8B":
+				continue
+			}
+		}
 		if m.ID != "" {
 			ids = append(ids, m.ID)
 		}

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -60,6 +61,46 @@ func TestModelsSkipMissingKey(t *testing.T) {
 	combos, warnings, err := config.ListCombos()
 	if err != nil || len(combos) != 0 || len(warnings) != 1 || called {
 		t.Fatalf("missing key should skip provider: combos=%v warnings=%v err=%v called=%v", combos, warnings, err, called)
+	}
+}
+
+func TestModelsInfomaniak(t *testing.T) {
+	const basePath = "/2/ai/12345/openai/v1"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != basePath+"/models" {
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		}
+		if got := r.Header.Get("Authorization"); got != "Bearer k" {
+			t.Errorf("authorization: %q, want Bearer k", got)
+		}
+		fmt.Fprint(w, `{"object":"list","data":[
+			{"id":"moonshotai/Kimi-K2.6"},
+			{"id":"mini_lm_l12_v2"},
+			{"id":"Qwen/Qwen3.5-122B-A10B-FP8"},
+			{"id":"bge_multilingual_gemma2"},
+			{"id":"Qwen/Qwen3-Embedding-8B"},
+			{"id":"swiss-ai/Apertus-v1.5-70B"}
+		]}`)
+	}))
+	defer srv.Close()
+	testutil.WriteConfig(t, fmt.Sprintf(`"infomaniak": {"base_url": %q, "api_key_env": "INFOMANIAK_API_KEY"}`, srv.URL+basePath))
+	t.Setenv("INFOMANIAK_API_KEY", "k")
+
+	combos, warnings, err := config.ListCombos()
+	if err != nil || len(warnings) != 0 {
+		t.Fatalf("discovery: warnings=%v err=%v", warnings, err)
+	}
+	var names []string
+	for _, combo := range combos {
+		names = append(names, combo.Name)
+	}
+	want := []string{
+		"infomaniak/Qwen/Qwen3.5-122B-A10B-FP8",
+		"infomaniak/moonshotai/Kimi-K2.6",
+		"infomaniak/swiss-ai/Apertus-v1.5-70B",
+	}
+	if !slices.Equal(names, want) {
+		t.Fatalf("models: got %v, want %v", names, want)
 	}
 }
 
