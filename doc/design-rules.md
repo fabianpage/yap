@@ -422,11 +422,15 @@ yanking.
 #### R-goai-adapter — Providers go through the GoAI SDK behind Yap's own adapter
 
 Native OpenAI (Responses API), Anthropic, Google/Gemini and DeepSeek, plus any
-OpenAI-compatible /chat/completions endpoint (Moonshot/Kimi, OpenRouter, z.ai, local
-servers) via the compat provider. The binary is pure Go (no cgo), built `CGO_ENABLED=0`,
-and the GoAI SDK sits behind Yap's own `agent/llm` surface. The buffer-level contract is
-unchanged — text and yap markers — but carried as framed records on a single channel
-(R-framed-stream).
+OpenAI-compatible /chat/completions endpoint (Moonshot/Kimi, OpenRouter,
+Infomaniak, z.ai, local servers) via the compat provider. The binary is pure Go
+(no cgo), built `CGO_ENABLED=0`, and the GoAI SDK sits behind Yap's own `agent/llm`
+surface. The buffer-level contract is unchanged — text and yap markers — but carried
+as framed records on a single channel (R-framed-stream).
+
+Infomaniak discovery uses the configured AI Tools product's `/models` list, not a
+snapshot of its chat models. Keep model IDs verbatim, including namespace and case,
+and omit known embedding-only IDs so the chat picker does not offer them.
 
 #### R-retry-one-layer — One retry schedule, in the adapter, before any chunk is read
 

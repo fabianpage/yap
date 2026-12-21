@@ -156,6 +156,12 @@ OpenAI-compatible endpoints work with a `base_url`. For a ChatGPT plan
 login, configure `{"providers": {"openai": {"auth": "chatgpt"}}}`, run
 `yap login chatgpt`, and choose an OpenAI model in setup.
 
+For Infomaniak AI Tools, add `infomaniak` under `providers` with `base_url`
+set to `https://api.infomaniak.com/2/ai/PRODUCT_ID/openai/v1` (use the same
+product ID as in OpenCode) and `api_key_env` set to `INFOMANIAK_API_KEY`.
+Export that variable before starting Neovim, then use `<leader>m` to pick an
+available chat model, such as `infomaniak/moonshotai/Kimi-K2.6`.
+
 MCP is optional. Configure local stdio or HTTP servers in
 `settings.json`; credentials are referenced through environment variables
 rather than stored in the file. MCP calls pass through the static tool gate,
