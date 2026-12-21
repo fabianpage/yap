@@ -107,6 +107,9 @@ You need Neovim 0.13 or newer, Go to build the backend, and `rg` (ripgrep) on
    mkdir -p ~/.local/bin
    CGO_ENABLED=0 go build -o ~/.local/bin/yap ./agent
    ```
+
+   With [devenv](https://devenv.sh/), run `devenv shell -- build-yap` from
+   the repository instead. It supplies Go and installs the same binary.
 2. Configure a provider in `${XDG_CONFIG_HOME:-$HOME/.config}/yap/settings.json`:
 
    ```json

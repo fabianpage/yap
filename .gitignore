@@ -1,6 +1,7 @@
 /yap
 /vendor/
 /.dev/
+/.devenv/
 /result
 /result-*
 tests/logs/
